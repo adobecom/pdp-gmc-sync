@@ -367,6 +367,20 @@ index=wcmsops_milo_np "PRICE_SYNC_ALERT" earliest=-24h
 | table _time env run alert
 ```
 
+**Checking listings against Zazzle.** A read-only spot check: for a sample
+of products it shows Zazzle's current price, sale and shipping next to what
+the test and production accounts show, marks each listing ✓ or ✗, and gives
+Merchant Center links to look at them by hand. Run from the repo root with
+`.env.stage` and `.env.prod` filled in:
+```bash
+node scripts/compare-listings.js                         # 10 products from Zazzle's first page
+node scripts/compare-listings.js --sample 100 --after 256500000000000000   # 100 from a later page
+node scripts/compare-listings.js --sale-only             # prefer products on sale
+node scripts/compare-listings.js --offers <offerId>,<offerId>
+```
+Test listings should all match. Production differs until prod's price sync is
+turned on. Products missing from both accounts have no PDP.
+
 **Filling the test account.** Patches only reach offers that already exist,
 so to exercise the full catalog in the test account, copy production's
 products into the test data source first (reads production, writes only to a
